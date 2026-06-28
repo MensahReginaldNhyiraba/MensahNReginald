@@ -1,45 +1,116 @@
-# Python Special Methods (Dunder Methods)
+   "source": [
+    "class BankAccount:\n",
+    "    \"\"\"A simple bank account with special method support.\"\"\"\n",
+    "\n",
+    "    def __init__(self, owner, balance=0.0):\n",
+    "        self.owner = owner\n",
+    "        self.balance = balance\n",
+    "        self.transactions = []\n",
+    "\n",
+    "    def __str__(self):\n",
+    "        return f\"BankAccount(owner={self.owner}, balance=${self.balance:.2f})\"\n",
+    "\n",
+    "    def __repr__(self):\n",
+    "        return f\"BankAccount('{self.owner}', {self.balance})\"\n",
+    "\n",
+    "    def __len__(self):\n",
+    "        return len(self.transactions)\n",
+    "\n",
+    "    def __add__(self, amount):\n",
+    "        \"\"\"Deposit: account + amount\"\"\"\n",
+    "        new_acc = BankAccount(self.owner, self.balance + amount)\n",
+    "        new_acc.transactions = self.transactions + [f\"Deposit: +${amount}\"]\n",
+    "        return new_acc\n",
+    "\n",
+    "    def __sub__(self, amount):\n",
+    "        \"\"\"Withdraw: account - amount\"\"\"\n",
+    "        if amount > self.balance:\n",
+    "            raise ValueError(\"Insufficient funds\")\n",
+    "        new_acc = BankAccount(self.owner, self.balance - amount)\n",
+    "        new_acc.transactions = self.transactions + [f\"Withdrawal: -${amount}\"]\n",
+    "        return new_acc\n",
+    "\n",
+    "    def __eq__(self, other):\n",
+    "        return self.balance == other.balance\n",
+    "\n",
+    "    def __lt__(self, other):\n",
+    "        return self.balance < other.balance\n",
+    "\n",
+    "    def __gt__(self, other):\n",
+    "        return self.balance > other.balance\n",
+    "\n",
+    "    def __contains__(self, keyword):\n",
+    "        \"\"\"Check if a keyword appears in any transaction.\"\"\"\n",
+    "        return any(keyword in t for t in self.transactions)\n",
+    "\n",
+    "    def __iter__(self):\n",
+    "        return iter(self.transactions)\n",
+    "\n",
+    "\n",
+    "# Demo\n",
+    "acc = BankAccount(\"Alice\", 1000.0)\n",
+    "print(acc)\n",
+    "\n",
+    "acc = acc + 500   # deposit\n",
+    "acc = acc + 200\n",
+    "acc = acc - 300   # withdrawal\n",
+    "\n",
+    "print(acc)\n",
+    "print(f\"Number of transactions: {len(acc)}\")\n",
+    "\n",
+    "print(\"\\nTransaction History:\")\n",
+    "for t in acc:     # uses __iter__\n",
+    "    print(\" \", t)\n",
+    "\n",
+    "print(\"\\n'Deposit' in transactions:\", \"Deposit\" in acc)  # __contains__\n",
+    "\n",
+    "acc2 = BankAccount(\"Bob\", 800.0)\n",
+    "print(f\"\\n{acc.owner} richer than {acc2.owner}: {acc > acc2}\")  # __gt__"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "---\n",
+    "## Summary Table\n",
+    "\n",
+    "| Special Method | Triggered By | Purpose |\n",
+    "|---|---|---|\n",
+    "| `__init__` | `ClassName()` | Constructor / initialisation |\n",
+    "| `__str__` | `print()`, `str()` | Human-readable string |\n",
+    "| `__repr__` | `repr()`, REPL | Developer string |\n",
+    "| `__len__` | `len()` | Length of object |\n",
+    "| `__eq__` | `==` | Equality comparison |\n",
+    "| `__lt__` | `<` | Less-than comparison |\n",
+    "| `__gt__` | `>` | Greater-than comparison |\n",
+    "| `__add__` | `+` | Addition |\n",
+    "| `__sub__` | `-` | Subtraction |\n",
+    "| `__mul__` | `*` | Multiplication |\n",
+    "| `__getitem__` | `obj[key]` | Index/key access |\n",
+    "| `__setitem__` | `obj[key] = val` | Index/key assignment |\n",
+    "| `__delitem__` | `del obj[key]` | Index/key deletion |\n",
+    "| `__contains__` | `x in obj` | Membership test |\n",
+    "| `__iter__` | `for x in obj` | Start iteration |\n",
+    "| `__next__` | `next()` | Next value in iteration |\n",
+    "| `__call__` | `obj()` | Call object like a function |\n",
+    "| `__enter__` | `with obj` | Context manager entry |\n",
+    "| `__exit__` | end of `with` | Context manager exit |"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.10.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
 
-A Jupyter Notebook covering the special methods (also called magic methods or dunder methods) in Python's Object-Oriented Programming, with notes and working code examples for each.
-
-## What's in the notebook
-
-The notebook walks through 12 special methods:
-
-1. `__init__()` – Constructor
-2. `__str__()`, `__repr__()` – String representation
-3. `__len__()` – Length
-4. `__eq__()` – Equality
-5. `__add__()`, `__sub__()` – Operator overloading
-6. `__getitem__()` – Item access
-7. `__setitem__()` – Item assignment
-8. `__contains__()` – Membership testing
-9. `__call__()` – Callable objects
-10. `__iter__()`, `__next__()` – Iteration support
-11. `__bool__()` – Boolean evaluation
-12. `__del__()` – Destructor
-
-Each one has a short explanation followed by a runnable code example demonstrating it.
-
-## How to use
-
-1. Clone the repo:
-   ```
-   git clone <repo-url>
-   ```
-2. Open the notebook in Jupyter:
-   ```
-   jupyter notebook special_methods.ipynb
-   ```
-3. Run the cells in order from top to bottom.
-
-## Requirements
-
-- Python 3.x
-- Jupyter Notebook (or JupyterLab / VS Code with Jupyter extension)
-
-## Author
-
-Mensah Reginald Nhyiraba
-EL1B, Electrical and Electronic Engineering  
-University of Mines and Technology (UMaT), Tarkwa
